@@ -1,6 +1,6 @@
 import React from 'react';
 import { CafeInfo } from '../../types/index.js';
-import { SiteLayout, useCafe } from '../../components/site/SiteLayout.js';
+import { OrderLink, SiteLayout, useCafe } from '../../components/site/SiteLayout.js';
 
 const WRAP = 'mx-auto max-w-[90rem] px-5 sm:px-10';
 const LINK = 'inline-flex min-h-[44px] items-center font-semibold underline decoration-2 underline-offset-8';
@@ -31,7 +31,7 @@ const Hero = () => (
     <img
       src="/site/espresso-cups.webp"
       alt="Espresso running into two stoneware cups"
-      className="h-[52svh] w-full object-cover object-[50%_72%] md:h-full"
+      className="h-[38svh] w-full object-cover object-[50%_72%] md:h-full"
     />
     <div className="flex flex-col gap-8 px-5 py-8 sm:px-10 md:flex-row md:items-end md:gap-10 md:py-10">
       <h1 className="wordmark hero-wordmark">Sentosa</h1>
@@ -41,7 +41,10 @@ const Hero = () => (
           <br />A mood.
           <br />A place to slow down.
         </p>
-        <div className="mt-6 flex flex-wrap gap-x-8 lg:mt-10">
+        <div className="mt-6 lg:mt-10">
+          <OrderLink />
+        </div>
+        <div className="mt-3 flex flex-wrap gap-x-8">
           <a href="#story" className={LINK}>Our story</a>
           <a href="#visit" className={LINK}>Find us</a>
         </div>
@@ -160,6 +163,9 @@ const AtYourTable = () => (
         <p className="mt-5 max-w-[46ch] text-lg leading-relaxed">
           Every table has a small code on it. Scan it with your phone to order and pay, and we’ll bring everything over. You can call someone to your table the same way.
         </p>
+        <div className="mt-8">
+          <OrderLink />
+        </div>
       </div>
       <img
         src="/site/latte-pour.webp"

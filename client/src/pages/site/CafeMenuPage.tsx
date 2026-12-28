@@ -1,5 +1,5 @@
 import React from 'react';
-import { SiteLayout, useCafe } from '../../components/site/SiteLayout.js';
+import { OrderLink, SiteLayout, useCafe } from '../../components/site/SiteLayout.js';
 import { MenuRows } from './HomePage.js';
 
 export const CafeMenuPage: React.FC = () => {
@@ -9,9 +9,10 @@ export const CafeMenuPage: React.FC = () => {
     <SiteLayout title="Menu — Sentosa">
       <div className="mx-auto min-h-[80svh] max-w-[90rem] px-5 pb-24 pt-12 sm:px-10 md:pt-20">
         <h1 className="site-display text-sentosa-charcoal-dark">Menu</h1>
-        <p className="mt-5 max-w-[46ch] text-lg leading-relaxed">
+        <p className="mb-8 mt-5 max-w-[46ch] text-lg leading-relaxed">
           Have a look before you come. When you’re here, scan the code on your table to order.
         </p>
+        <OrderLink />
 
         {cafe === undefined && <p role="status" className="mt-16 text-lg">Getting the menu…</p>}
         {cafe === null && (

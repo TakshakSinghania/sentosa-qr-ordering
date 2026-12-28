@@ -20,6 +20,19 @@ function getScannedTable(): { number: string; path: string } | null {
   }
 }
 
+// shortcut: Table 05's code is fixed here, look it up if the café ever changes that code
+const DEMO_TABLE_PATH = '/menu/demo-cafe/t/tbl_q7r8s9t0';
+
+/** Opens the real ordering menu. Someone who scanned a table keeps their own, so food never goes to Table 05 by mistake. */
+export const OrderLink = () => {
+  const table = getScannedTable();
+  return (
+    <a href={table?.path ?? DEMO_TABLE_PATH} className="inline-flex min-h-[48px] items-center bg-sentosa-blue-dark px-5 py-3 font-semibold text-white underline-offset-4 hover:underline">
+      {table ? `Order from Table ${table.number}` : 'Try the ordering menu'}
+    </a>
+  );
+};
+
 const NAV = [
   { href: '/#story', label: 'Story' },
   { href: '/#coffee', label: 'Coffee' },
