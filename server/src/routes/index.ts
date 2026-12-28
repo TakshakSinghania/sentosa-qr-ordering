@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { login, getCurrentUser } from '../controllers/auth.js';
-import { getPublicMenu, calculatePreview, getTableFavoritesController } from '../controllers/menu.js';
+import { getCafe, getPublicMenu, calculatePreview, getTableFavoritesController } from '../controllers/menu.js';
 import { createDraftOrder, getOrderStatus } from '../controllers/order.js';
 import { verifyPayment, simulateSandboxPayment, handleRazorpayWebhook } from '../controllers/payment.js';
 import {
@@ -90,6 +90,7 @@ router.get('/customer/orders/:orderId', authenticateCustomer, getCustomerOrderBy
 // 4. PUBLIC CUSTOMER MENU & QR RESOLUTION (Rate Limited)
 // ==========================================
 router.get('/customer/table-favorites', tableLookupRateLimiter, getTableFavoritesController);
+router.get('/cafe/:restaurantSlug', tableLookupRateLimiter, getCafe);
 router.get('/menu/:restaurantSlug/t/:tableToken/favorites', tableLookupRateLimiter, getTableFavoritesController);
 router.get('/menu/:restaurantSlug/t/:tableToken', tableLookupRateLimiter, getPublicMenu);
 router.post('/menu/preview', calculatePreview);

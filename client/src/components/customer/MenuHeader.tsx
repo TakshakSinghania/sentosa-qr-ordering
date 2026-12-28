@@ -64,7 +64,7 @@ export const MenuHeader: React.FC<MenuHeaderProps> = ({
 
       {/* Masthead & Table Indicator */}
       <div className="max-w-3xl mx-auto px-4 sm:px-5 pt-3.5 pb-2.5 flex items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <a href="/" aria-label="Sentosa, about the café" className="flex items-center gap-2.5 min-w-0 flex-1">
           {restaurant.logoUrl ? (
             <img
               src={restaurant.logoUrl}
@@ -89,7 +89,7 @@ export const MenuHeader: React.FC<MenuHeaderProps> = ({
               Warm, soft & a little unexpected
             </p>
           </div>
-        </div>
+        </a>
 
         {/* Action Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
