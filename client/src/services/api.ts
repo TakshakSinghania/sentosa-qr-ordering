@@ -151,6 +151,12 @@ export const api = {
       body: JSON.stringify(credentials),
     }),
 
+  getDashboardDemo: () =>
+    apiRequest<{ enabled: boolean }>('/auth/demo'),
+
+  startDashboardDemo: () =>
+    apiRequest<any>('/auth/demo', { method: 'POST' }),
+
   getCurrentUser: () =>
     apiRequest<any>('/auth/me'),
 

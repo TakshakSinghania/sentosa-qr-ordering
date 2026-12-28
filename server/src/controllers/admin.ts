@@ -5,7 +5,7 @@ import { prisma } from '../utils/prisma.js';
 import { generateTableToken } from '../utils/crypto.js';
 import { generateTableQrDataUrl, getTableMenuUrl } from '../services/qr.js';
 import { notifyOrderStatusChanged, notifyMenuUpdated } from '../services/realtime.js';
-import { MANAGER_ROLES } from '../middleware/auth.js';
+import { DEMO_ROLE, MANAGER_ROLES } from '../middleware/auth.js';
 
 
 // --- ORDERS ---
@@ -45,6 +45,16 @@ export function formatOrderForAdmin(order: any) {
   };
 }
 
+/** What the public demo sees of an order: no names, phone numbers, notes, or tracking and payment codes. */
+function formatOrderForDemo(order: any) {
+  const { id, orderNumber, tableNumber, table, status, paymentStatus, subtotal, taxAmount, serviceCharge, totalAmount, createdAt, items } =
+    formatOrderForAdmin(order);
+  return {
+    id, orderNumber, tableNumber, table, status, paymentStatus, subtotal, taxAmount, serviceCharge, totalAmount, createdAt,
+    items: items.map((item: any) => ({ ...item, specialInstructions: null })),
+  };
+}
+
 export async function getLiveOrders(req: Request, res: Response): Promise<void> {
   try {
     const restaurantId = req.user!.restaurantId;
@@ -72,7 +82,7 @@ export async function getLiveOrders(req: Request, res: Response): Promise<void> 
       },
     });
 
-    res.json(orders.map(formatOrderForAdmin));
+    res.json(orders.map(req.user!.role === DEMO_ROLE ? formatOrderForDemo : formatOrderForAdmin));
   } catch (err: any) {
     console.error('getLiveOrders error:', err);
     res.status(500).json({ error: 'Failed to fetch live orders' });
@@ -82,6 +92,7 @@ export async function getLiveOrders(req: Request, res: Response): Promise<void> 
 export async function getOrderHistory(req: Request, res: Response): Promise<void> {
   try {
     const restaurantId = req.user!.restaurantId;
+    const isDemo = req.user!.role === DEMO_ROLE;
     const { filter = 'today', search, status } = req.query as {
       filter?: string;
       search?: string;
@@ -120,9 +131,15 @@ export async function getOrderHistory(req: Request, res: Response): Promise<void
       const q = search.trim();
       const num = parseInt(q.replace('#', ''), 10);
       whereClause.OR = [
-        ...(isNaN(num) ? [] : [{ orderNumber: num }]),
-        { customerName: { contains: q, mode: 'insensitive' } },
-        { customerPhone: { contains: q, mode: 'insensitive' } },
+        // Order numbers are 32-bit: a phone number here would make the whole search fail
+        ...(num <= 2147483647 ? [{ orderNumber: num }] : []),
+        // A match would confirm that this name or number is a customer
+        ...(isDemo
+          ? []
+          : [
+              { customerName: { contains: q, mode: 'insensitive' } },
+              { customerPhone: { contains: q, mode: 'insensitive' } },
+            ]),
         { table: { tableNumber: { contains: q, mode: 'insensitive' } } },
       ];
     }
@@ -143,7 +160,7 @@ export async function getOrderHistory(req: Request, res: Response): Promise<void
       take: 100,
     });
 
-    res.json(orders.map(formatOrderForAdmin));
+    res.json(orders.map(isDemo ? formatOrderForDemo : formatOrderForAdmin));
   } catch (err: any) {
     console.error('getOrderHistory error:', err);
     res.status(500).json({ error: 'Failed to fetch order history' });

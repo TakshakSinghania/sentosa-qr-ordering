@@ -17,7 +17,7 @@ import {
 import { CustomizationModal } from '../../components/admin/CustomizationModal.js';
 
 export const AdminMenuPage: React.FC = () => {
-  const { restaurant, isManager } = useAuth();
+  const { restaurant, isManager, isDemo } = useAuth();
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -188,6 +188,8 @@ export const AdminMenuPage: React.FC = () => {
           <p className="text-xs text-charcoal-600 font-normal mt-0.5">
             {isManager
               ? 'Manage food descriptions, real-time sold out states, prices, and categories'
+              : isDemo
+              ? 'Every dish, its price, and whether guests can order it right now'
               : 'View menu catalog and toggle dish availability during service'}
           </p>
         </div>
@@ -214,7 +216,7 @@ export const AdminMenuPage: React.FC = () => {
         )}
       </div>
 
-      {!isManager && (
+      {!isManager && !isDemo && (
         <div className="bg-amber-50/80 border border-amber-200/90 rounded-xl p-3.5 text-xs text-amber-950 flex items-center gap-2.5">
           <Utensils className="w-4 h-4 text-amber-800 flex-shrink-0" />
           <span className="font-medium">
@@ -327,13 +329,14 @@ export const AdminMenuPage: React.FC = () => {
                     <div>
                       <button
                         type="button"
+                        disabled={isDemo}
                         onClick={() => handleToggleSoldOut(item.id)}
                         className={`touch-press text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 ${
                           item.isAvailable
                             ? 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100'
                             : 'bg-rose-50 text-rose-900 border-rose-200'
                         }`}
-                        title="Toggle availability"
+                        title={isDemo ? undefined : 'Toggle availability'}
                       >
                         <span className={`w-2 h-2 rounded-full ${item.isAvailable ? 'bg-emerald-600' : 'bg-rose-500'}`} />
                         <span>{item.isAvailable ? 'Available' : 'Sold out'}</span>

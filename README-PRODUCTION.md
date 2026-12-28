@@ -96,6 +96,7 @@ cp server/.env.example server/.env
 | `RAZORPAY_KEY_SECRET` | Razorpay Secret Key | Razorpay Dashboard Secret Key |
 | `RAZORPAY_WEBHOOK_SECRET` | Razorpay Webhook Secret | Razorpay Dashboard Webhook Secret |
 | `RAZORPAY_MOCK_SANDBOX` | Force offline sandbox payment mode | `false` (set `true` for offline/airgapped demos) |
+| `DASHBOARD_DEMO` | Lets anyone look around the dashboard, view only | `false` (set `true` for a portfolio site) |
 | `GOOGLE_CLIENT_ID` | Shows "Continue with Google" when set | Setup steps in `server/.env.example` |
 | `APPLE_CLIENT_ID` | Shows "Continue with Apple" when set | Setup steps in `server/.env.example` |
 

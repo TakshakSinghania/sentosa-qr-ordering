@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { prisma } from '../utils/prisma.js';
 import { config } from '../config/env.js';
+import { DEMO_ROLE } from '../middleware/auth.js';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -92,10 +93,42 @@ export async function login(req: Request, res: Response): Promise<void> {
   }
 }
 
+const DEMO_USER = { id: 'demo', name: 'Demo visitor', email: '', role: DEMO_ROLE };
+
+export function getDashboardDemo(_req: Request, res: Response): void {
+  res.json({ enabled: config.dashboardDemo });
+}
+
+/** Signs a visitor in to the view-only dashboard. There is no account or password behind it. */
+export async function startDashboardDemo(_req: Request, res: Response): Promise<void> {
+  try {
+    const restaurant = config.dashboardDemo && (await prisma.restaurant.findUnique({ where: { slug: 'demo-cafe' } }));
+    if (!restaurant) {
+      res.status(404).json({ error: 'The dashboard demo is not available.' });
+      return;
+    }
+    const token = jwt.sign({ ...DEMO_USER, restaurantId: restaurant.id }, config.jwtSecret, { expiresIn: '12h' });
+    res.json({ token, user: DEMO_USER, restaurant });
+  } catch (err: any) {
+    console.error('startDashboardDemo error:', err);
+    res.status(500).json({ error: 'Failed to open the dashboard demo' });
+  }
+}
+
 export async function getCurrentUser(req: Request, res: Response): Promise<void> {
   try {
     if (!req.user) {
       res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+
+    if (req.user.role === DEMO_ROLE) {
+      const restaurant = config.dashboardDemo && (await prisma.restaurant.findUnique({ where: { id: req.user.restaurantId } }));
+      if (!restaurant) {
+        res.status(401).json({ error: 'The dashboard demo is not available.' });
+        return;
+      }
+      res.json({ user: DEMO_USER, restaurant });
       return;
     }
 

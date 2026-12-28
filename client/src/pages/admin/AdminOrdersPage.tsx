@@ -7,7 +7,7 @@ import { OrderCard } from '../../components/admin/OrderCard.js';
 import { Volume2, VolumeX, RefreshCw, Search, Loader2, Bell, Check, CheckCircle2, Clock, MessageSquare } from 'lucide-react';
 
 export const AdminOrdersPage: React.FC = () => {
-  const { restaurant } = useAuth();
+  const { restaurant, token, isDemo } = useAuth();
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [waiterRequests, setWaiterRequests] = useState<WaiterRequest[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -70,7 +70,7 @@ export const AdminOrdersPage: React.FC = () => {
     if (!restaurant?.id) return;
 
     const socket = getSocket();
-    socket.emit('join:restaurant', restaurant.id);
+    socket.emit('join:restaurant', token);
 
     const handleNewOrder = (newOrder: OrderRecord) => {
       setOrders((prev) => [newOrder, ...prev.filter((o) => o.id !== newOrder.id)]);
@@ -115,7 +115,7 @@ export const AdminOrdersPage: React.FC = () => {
       socket.off('waiter:status_updated', handleWaiterUpdate);
       clearInterval(interval);
     };
-  }, [restaurant?.id, soundEnabled]);
+  }, [restaurant?.id, token, soundEnabled]);
 
   const handleUpdateOrderStatus = async (orderId: string, nextStatus: string) => {
     try {
@@ -298,7 +298,7 @@ export const AdminOrdersPage: React.FC = () => {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="pt-3 mt-3 flex items-center gap-2 border-t border-amber-200/80">
+                  {!isDemo && <div className="pt-3 mt-3 flex items-center gap-2 border-t border-amber-200/80">
                     {!isAcknowledged ? (
                       <button
                         type="button"
@@ -330,7 +330,7 @@ export const AdminOrdersPage: React.FC = () => {
                     >
                       Dismiss
                     </button>
-                  </div>
+                  </div>}
                 </div>
               );
             })}
@@ -405,7 +405,7 @@ export const AdminOrdersPage: React.FC = () => {
               key={order.id}
               order={order}
               currencySymbol={currencySymbol}
-              onUpdateStatus={handleUpdateOrderStatus}
+              onUpdateStatus={isDemo ? undefined : handleUpdateOrderStatus}
             />
           ))}
         </div>

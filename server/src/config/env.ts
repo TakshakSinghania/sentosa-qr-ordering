@@ -25,6 +25,8 @@ export const config = {
     google: process.env.GOOGLE_CLIENT_ID || '',
     apple: process.env.APPLE_CLIENT_ID || '',
   },
+  // Lets anyone look around the dashboard without an account, view only
+  dashboardDemo: process.env.DASHBOARD_DEMO === 'true',
   allowedOrigins: process.env.ALLOWED_ORIGINS
     ? process.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean)
     : [],

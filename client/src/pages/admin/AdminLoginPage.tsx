@@ -1,11 +1,33 @@
-import React from 'react';
-import { Coffee, Shield, ChefHat, ArrowRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Coffee, Shield, ChefHat, ArrowRight, Eye } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext.js';
+import { api } from '../../services/api.js';
 
 interface AdminLoginPageProps {
   onNavigate: (path: string) => void;
 }
 
 export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onNavigate }) => {
+  const { startDemo } = useAuth();
+  const [demoEnabled, setDemoEnabled] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoError, setDemoError] = useState('');
+
+  useEffect(() => {
+    api.getDashboardDemo().then((res) => setDemoEnabled(res.enabled)).catch(() => {});
+  }, []);
+
+  const openDemo = async () => {
+    setDemoLoading(true);
+    setDemoError('');
+    try {
+      await startDemo();
+    } catch (err: any) {
+      setDemoError(err.message);
+      setDemoLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#1c1917] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -64,6 +86,31 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onNavigate }) =>
               <ArrowRight className="w-4 h-4 text-stone-500 group-hover:text-stone-300 transition-colors" />
             </div>
           </button>
+
+          {demoEnabled && (
+            <button
+              type="button"
+              onClick={openDemo}
+              disabled={demoLoading}
+              className="w-full bg-[#292524] hover:bg-[#3a3330] border border-[#6492b3]/60 hover:border-[#6492b3] rounded-2xl p-5 text-left transition-all group shadow-xs disabled:opacity-60"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-[#6492b3]/20 border border-[#6492b3]/40 flex items-center justify-center">
+                    <Eye className="w-5 h-5 text-[#9dbdd3]" />
+                  </div>
+                  <div>
+                    <h2 className="font-serif font-bold text-white text-sm">{demoLoading ? 'Opening the dashboard…' : 'Look around'}</h2>
+                    <p className="text-[11px] text-stone-400 mt-0.5">
+                      View-only demo • No account needed
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-stone-500 group-hover:text-stone-300 transition-colors" />
+              </div>
+            </button>
+          )}
+          {demoError && <p role="alert" className="text-center text-xs text-rose-300">{demoError}</p>}
         </div>
 
         <p className="text-center text-[11px] text-stone-600 mt-6">

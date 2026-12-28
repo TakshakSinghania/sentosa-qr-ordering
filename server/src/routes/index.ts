@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { login, getCurrentUser } from '../controllers/auth.js';
+import { login, getCurrentUser, getDashboardDemo, startDashboardDemo } from '../controllers/auth.js';
 import { getCafe, getPublicMenu, calculatePreview, getTableFavoritesController } from '../controllers/menu.js';
 import { createDraftOrder, getOrderStatus } from '../controllers/order.js';
 import { verifyPayment, simulateSandboxPayment, handleRazorpayWebhook } from '../controllers/payment.js';
@@ -53,7 +53,7 @@ import {
   getCustomerActiveOrders,
   getCustomerOrderById,
 } from '../controllers/customerOrder.js';
-import { authenticateToken, requireManager, requireStaff, authenticateCustomer } from '../middleware/auth.js';
+import { authenticateToken, requireManager, requireRole, requireStaffOrDemo, authenticateCustomer, MANAGER_ROLES, DEMO_ROLE } from '../middleware/auth.js';
 import { enforceRestaurantContext } from '../middleware/tenant.js';
 import {
   loginRateLimiter,
@@ -63,6 +63,7 @@ import {
   otpSendRateLimiter,
   otpVerifyRateLimiter,
   socialSignInRateLimiter,
+  dashboardDemoRateLimiter,
 } from '../middleware/rateLimiter.js';
 
 const router = Router();
@@ -72,6 +73,8 @@ const router = Router();
 // ==========================================
 router.post('/auth/login', loginRateLimiter, login);
 router.get('/auth/me', authenticateToken, getCurrentUser);
+router.get('/auth/demo', getDashboardDemo);
+router.post('/auth/demo', dashboardDemoRateLimiter, startDashboardDemo);
 
 // ==========================================
 // 2. CUSTOMER AUTHENTICATION (Mobile Phone OTP, Google, Apple)
@@ -124,7 +127,7 @@ router.get('/waiter/status', getWaiterStatus);
 // ==========================================
 const adminRouter = Router();
 adminRouter.use(authenticateToken);
-adminRouter.use(requireStaff); // Strictly rejects CUSTOMER role (403 Forbidden)
+adminRouter.use(requireStaffOrDemo); // Strictly rejects CUSTOMER role (403 Forbidden)
 adminRouter.use(enforceRestaurantContext);
 
 // ── OPERATIONAL (STAFF + MANAGER) ────────────────────────────────────────────
@@ -179,7 +182,7 @@ adminRouter.post('/tables/:tableId/regenerate-token', requireManager, regenerate
 adminRouter.get('/tables/printable', requireManager, getPrintableQrs);
 
 // Financial Analytics (MANAGER ONLY — contains revenue, historical sales, AOV)
-adminRouter.get('/analytics', requireManager, getAnalytics);
+adminRouter.get('/analytics', requireRole([...MANAGER_ROLES, DEMO_ROLE]), getAnalytics);
 
 // Restaurant Settings (MANAGER ONLY)
 adminRouter.get('/settings', requireManager, getSettings);
