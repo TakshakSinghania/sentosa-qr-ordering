@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { CustomerProfile, CustomerOrderRecord, SendOtpResponse } from '../types/index.js';
+import { CustomerProfile, CustomerAuthResponse, CustomerOrderRecord, SendOtpResponse, SocialProvider } from '../types/index.js';
 import { api } from '../services/api.js';
 import { getSocket } from '../services/socket.js';
 
@@ -11,6 +11,7 @@ interface CustomerAuthContextType {
   activeOrders: CustomerOrderRecord[];
   sendOtp: (phone: string, name?: string, restaurantSlug?: string) => Promise<SendOtpResponse>;
   verifyOtp: (phone: string, otp: string, name?: string, restaurantSlug?: string) => Promise<void>;
+  signInWithSocial: (provider: SocialProvider, idToken: string, name?: string, restaurantSlug?: string) => Promise<void>;
   logout: () => void;
   refreshActiveOrders: () => Promise<void>;
 }
@@ -91,6 +92,13 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
     };
   }, [customer, refreshActiveOrders]);
 
+  const startSession = async (res: CustomerAuthResponse): Promise<void> => {
+    localStorage.setItem('sentosa_customer_token', res.token);
+    setToken(res.token);
+    setCustomer(res.customer);
+    await refreshActiveOrders();
+  };
+
   const sendOtp = async (phone: string, name?: string, restaurantSlug?: string): Promise<SendOtpResponse> => {
     return await api.customerSendOtp({
       phone,
@@ -106,10 +114,11 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
       name,
       restaurantSlug: restaurantSlug || 'demo-cafe',
     });
-    localStorage.setItem('sentosa_customer_token', res.token);
-    setToken(res.token);
-    setCustomer(res.customer);
-    await refreshActiveOrders();
+    await startSession(res);
+  };
+
+  const signInWithSocial = async (provider: SocialProvider, idToken: string, name?: string, restaurantSlug?: string): Promise<void> => {
+    await startSession(await api.customerSocialSignIn({ provider, idToken, name, restaurantSlug }));
   };
 
   return (
@@ -122,6 +131,7 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
         activeOrders,
         sendOtp,
         verifyOtp,
+        signInWithSocial,
         logout,
         refreshActiveOrders,
       }}

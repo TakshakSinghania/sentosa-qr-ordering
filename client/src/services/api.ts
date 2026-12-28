@@ -1,4 +1,4 @@
-import { CustomerProfile, CustomerAuthResponse, SendOtpResponse, CustomerOrderRecord, MenuItem, CafeInfo } from '../types/index.js';
+import { CustomerProfile, CustomerAuthResponse, SocialProvider, SendOtpResponse, CustomerOrderRecord, MenuItem, CafeInfo } from '../types/index.js';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api';
 
@@ -114,6 +114,20 @@ export const api = {
       displayPhone?: string;
       demoCode?: string;
     }>('/customer/auth/demo-config'),
+
+  getSocialSignInConfig: () =>
+    apiRequest<{ googleClientId: string | null; appleClientId: string | null }>('/customer/auth/social-config'),
+
+  customerSocialSignIn: (data: {
+    provider: SocialProvider;
+    idToken: string;
+    name?: string;
+    restaurantSlug?: string;
+  }) =>
+    apiRequest<CustomerAuthResponse>('/customer/auth/social', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
 
   customerLogout: () =>
     apiRequest<{ success: boolean }>('/customer/auth/logout', {

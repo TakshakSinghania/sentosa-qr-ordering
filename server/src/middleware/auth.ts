@@ -14,7 +14,7 @@ export interface CustomerUser {
   id: string;
   restaurantId: string;
   name: string;
-  phone: string;
+  phone: string | null;
   email?: string | null;
   role: 'CUSTOMER';
 }

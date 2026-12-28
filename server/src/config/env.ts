@@ -20,6 +20,11 @@ export const config = {
       process.env.RAZORPAY_KEY_ID.includes('demokey') ||
       process.env.RAZORPAY_KEY_ID.includes('placeholder'),
   },
+  // Public client ids. A provider's button stays hidden until its id is set.
+  socialSignIn: {
+    google: process.env.GOOGLE_CLIENT_ID || '',
+    apple: process.env.APPLE_CLIENT_ID || '',
+  },
   allowedOrigins: process.env.ALLOWED_ORIGINS
     ? process.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean)
     : [],

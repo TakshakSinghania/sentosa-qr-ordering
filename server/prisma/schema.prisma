@@ -54,7 +54,8 @@ model Customer {
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   name         String
   email        String?
-  phone        String
+  phone        String?
+  socialId     String? // "google:<id>" or "apple:<id>"
   passwordHash String?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
@@ -62,6 +63,7 @@ model Customer {
   orders       Order[]
 
   @@unique([restaurantId, phone])
+  @@unique([restaurantId, socialId])
   @@index([restaurantId])
   @@index([phone])
 }

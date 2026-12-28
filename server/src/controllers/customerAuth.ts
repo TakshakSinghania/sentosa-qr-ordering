@@ -3,10 +3,12 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
+import { Customer } from '@prisma/client';
 import { prisma } from '../utils/prisma.js';
 import { config } from '../config/env.js';
 import { normalizeIndianPhoneNumber } from '../utils/phone.js';
 import { getOtpProvider } from '../services/otp/index.js';
+import { verifySocialToken } from '../services/socialSignIn.js';
 
 const sendOtpSchema = z.object({
   restaurantSlug: z.string().optional(),
@@ -21,6 +23,13 @@ const verifyOtpSchema = z.object({
   phone: z.string().trim().min(5, 'Mobile number is required'),
   otp: z.string().trim().length(6, 'Verification code must be 6 digits'),
   name: z.string().trim().optional(),
+});
+
+const socialSignInSchema = z.object({
+  provider: z.enum(['google', 'apple']),
+  idToken: z.string().min(1).max(5000),
+  name: z.string().trim().max(100).optional(),
+  restaurantSlug: z.string().optional(),
 });
 
 async function resolveRestaurant(restaurantId?: string, restaurantSlug?: string) {
@@ -38,6 +47,18 @@ async function resolveRestaurant(restaurantId?: string, restaurantSlug?: string)
   }
 
   return rest;
+}
+
+function sendCustomerSession(res: Response, customer: Customer): void {
+  const profile = {
+    id: customer.id,
+    name: customer.name,
+    phone: customer.phone,
+    email: customer.email,
+    restaurantId: customer.restaurantId,
+  };
+  const token = jwt.sign({ ...profile, role: 'CUSTOMER' }, config.jwtSecret, { expiresIn: '30d' });
+  res.json({ token, customer: profile });
 }
 
 /**
@@ -320,30 +341,61 @@ export async function verifyCustomerOtp(req: Request, res: Response): Promise<vo
     }
 
     // 9. Issue 30-day customer session JWT
-    const payload = {
-      id: customer.id,
-      restaurantId: customer.restaurantId,
-      name: customer.name,
-      phone: customer.phone,
-      email: customer.email || null,
-      role: 'CUSTOMER' as const,
-    };
-
-    const token = jwt.sign(payload, config.jwtSecret, { expiresIn: '30d' });
-
-    res.json({
-      token,
-      customer: {
-        id: customer.id,
-        name: customer.name,
-        phone: customer.phone,
-        email: customer.email || null,
-        restaurantId: customer.restaurantId,
-      },
-    });
+    sendCustomerSession(res, customer);
   } catch (err: any) {
     console.error('verifyCustomerOtp error:', err);
     res.status(500).json({ error: 'Failed to verify code' });
+  }
+}
+
+/**
+ * GET /api/customer/auth/social-config
+ * Which sign-in buttons to show. Client ids are public by design.
+ */
+export function getSocialSignInConfig(_req: Request, res: Response): void {
+  res.json({
+    googleClientId: config.socialSignIn.google || null,
+    appleClientId: config.socialSignIn.apple || null,
+  });
+}
+
+/**
+ * POST /api/customer/auth/social
+ * Signs a customer in with the identity token Google or Apple gave their browser.
+ */
+export async function signInWithSocial(req: Request, res: Response): Promise<void> {
+  try {
+    const parseResult = socialSignInSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({ error: 'Invalid sign-in request', details: parseResult.error.format() });
+      return;
+    }
+    const { provider, idToken, name, restaurantSlug } = parseResult.data;
+
+    const identity = await verifySocialToken(provider, idToken);
+    if (!identity) {
+      res.status(401).json({ error: 'We could not confirm that sign-in. Please try again.' });
+      return;
+    }
+
+    const restaurant = await resolveRestaurant(undefined, restaurantSlug);
+    if (!restaurant) {
+      res.status(404).json({ error: 'Café not found' });
+      return;
+    }
+
+    const key = { restaurantId: restaurant.id, socialId: `${provider}:${identity.id}` };
+    const customer = await prisma.customer.upsert({
+      where: { restaurantId_socialId: key },
+      update: {},
+      // Apple sends the name to the browser once and never puts it in the token
+      create: { ...key, name: identity.name || name || 'Guest Customer', email: identity.email },
+    });
+
+    sendCustomerSession(res, customer);
+  } catch (err: any) {
+    console.error('signInWithSocial error:', err);
+    res.status(500).json({ error: 'Sign-in is unavailable right now. Please try again.' });
   }
 }
 

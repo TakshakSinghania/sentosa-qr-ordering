@@ -165,10 +165,12 @@ export interface CustomerProfile {
   id: string;
   restaurantId?: string;
   name: string;
-  phone: string;
+  phone: string | null; // null when they signed in with Google or Apple
   email?: string | null;
   createdAt?: string;
 }
+
+export type SocialProvider = 'google' | 'apple';
 
 export interface SendOtpResponse {
   success: boolean;
