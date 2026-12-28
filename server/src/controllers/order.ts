@@ -16,9 +16,12 @@ const orderCreateSchema = z.object({
       menuItemId: z.string().min(1),
       quantity: z.number().int().positive(),
       specialInstructions: z.string().optional(),
-      selectedOptionIds: z.array(z.string()).optional(),
+      selectedOptionIds: z.array(z.string()).max(50).optional(),
     })
-  ).min(1, 'Order must contain at least one item'),
+  )
+    .min(1, 'Order must contain at least one item')
+    // Without a limit, one junk request makes zod build a multi-megabyte error reply
+    .max(100, 'An order can have at most 100 different items'),
   customerName: z.string().optional(),
   customerPhone: z.string().optional(),
   customerNote: z.string().optional(),
