@@ -54,7 +54,7 @@ export async function getCafe(req: Request, res: Response): Promise<void> {
       },
     });
 
-    // The restaurant id stays private: it is all a socket needs to join the kitchen's live feed
+    // The restaurant id stays private: the café website has no use for it
     const { name, phone, address, currencySymbol, isOpen } = restaurant;
     res.json({ name, phone, address, currencySymbol, isOpen, categories });
   } catch (err: any) {

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { prisma } from '../utils/prisma.js';
+import { DEMO_ROLE } from '../middleware/auth.js';
 import { verifyTableSession } from '../services/session.js';
 import { notifyWaiterRequested, notifyWaiterStatusUpdated } from '../services/realtime.js';
 
@@ -208,13 +209,15 @@ export async function getAdminWaiterRequests(req: Request, res: Response): Promi
       take: 20,
     });
 
+    // Guests can type anything here, so the public demo sees only that a table called
+    const isDemo = req.user?.role === DEMO_ROLE;
     const formatted = requests.map((r: any) => ({
       id: r.id,
       tableNumber: r.table.tableNumber,
       tableId: r.tableId,
       status: r.status,
-      reason: r.reason,
-      note: r.note,
+      reason: isDemo ? null : r.reason,
+      note: isDemo ? null : r.note,
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
       acknowledgedAt: r.acknowledgedAt,

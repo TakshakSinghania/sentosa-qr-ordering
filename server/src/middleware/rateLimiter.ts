@@ -91,6 +91,13 @@ export const socialSignInRateLimiter = createRateLimiter({
   message: 'Too many sign-in attempts. Please wait 15 minutes.',
 });
 
+// The dashboard demo refreshes itself about 12 times a minute
+export const dashboardDemoRateLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 120,
+  message: 'Too many requests. Please slow down.',
+});
+
 export const otpVerifyRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 15,

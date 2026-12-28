@@ -636,6 +636,7 @@ npm run dev
 | `RAZORPAY_KEY_SECRET` | String | `demosecretkey1234567890` | Razorpay Key Secret (optional in sandbox mode) |
 | `RAZORPAY_WEBHOOK_SECRET` | String | `demowebhooksecret12345` | Secret configured in Razorpay Webhooks dashboard |
 | `RAZORPAY_MOCK_SANDBOX` | Boolean | `true` | Enables one-click instant sandbox checkout without real keys |
+| `DASHBOARD_DEMO` | Boolean | `false` | Lets anyone look around the dashboard, view only, with customer details hidden |
 | `GOOGLE_CLIENT_ID` | String | – | Shows "Continue with Google" when set |
 | `APPLE_CLIENT_ID` | String | – | Shows "Continue with Apple" when set |
 

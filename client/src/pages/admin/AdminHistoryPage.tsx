@@ -11,7 +11,7 @@ import {
 
 
 export const AdminHistoryPage: React.FC = () => {
-  const { restaurant } = useAuth();
+  const { restaurant, isDemo } = useAuth();
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -107,7 +107,7 @@ export const AdminHistoryPage: React.FC = () => {
             <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search by order # (e.g. 104), table (e.g. 05), or customer name/phone..."
+              placeholder={isDemo ? 'Search by order # (e.g. 104) or table (e.g. 05)...' : 'Search by order # (e.g. 104), table (e.g. 05), or customer name/phone...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-8 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs text-stone-800 placeholder-stone-400 outline-none focus:bg-white focus:border-stone-400 transition-colors"

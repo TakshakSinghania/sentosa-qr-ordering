@@ -25,7 +25,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   onSelectTab,
   activeOrdersCount = 0,
 }) => {
-  const { user, restaurant, logout, isManager } = useAuth();
+  const { user, restaurant, logout, isManager, isDemo } = useAuth();
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -92,7 +92,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     { id: 'settings', label: 'Café Settings', icon: Settings },
   ];
 
-  const navItems = isManager ? managerNavItems : staffNavItems;
+  // The only tabs the server lets the demo read
+  const demoNavItems = managerNavItems.filter(({ id }) => ['live-orders', 'order-history', 'menu', 'analytics'].includes(id));
+
+  const navItems = isManager ? managerNavItems : isDemo ? demoNavItems : staffNavItems;
 
   return (
     <>
@@ -204,7 +207,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 : 'bg-emerald-950/40 text-emerald-300 border border-emerald-800/40'
             }`}>
               {isManager ? <Shield className="w-3.5 h-3.5 text-[#6492b3]" /> : <ChefHat className="w-3.5 h-3.5 text-emerald-400" />}
-              <span>{isManager ? 'Manager role' : 'Staff operations'}</span>
+              <span>{isManager ? 'Manager role' : isDemo ? 'View-only demo' : 'Staff operations'}</span>
             </div>
           </div>
 
@@ -218,7 +221,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             className="w-full flex items-center gap-2 px-2 py-1.5 text-xs text-[#bdb8ad] hover:text-rose-400 rounded-lg transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
+            <span>{isDemo ? 'Leave demo' : 'Sign Out'}</span>
           </button>
         </div>
       </aside>

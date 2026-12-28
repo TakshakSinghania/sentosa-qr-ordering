@@ -26,7 +26,7 @@ const STAFF_DEFAULT_TAB = 'live-orders';
 const MANAGER_DEFAULT_TAB = 'live-orders';
 
 function AppContent() {
-  const { user, loading: authLoading, isManager, isStaff } = useAuth();
+  const { user, loading: authLoading, isManager, isStaff, isDemo } = useAuth();
 
   // Simple client-side path parsing
   const [currentPath, setCurrentPath] = useState<string>(window.location.pathname);
@@ -151,13 +151,18 @@ function AppContent() {
           onSelectTab={handleSelectTab}
         />
         <div className="w-full min-w-0 overflow-y-auto pl-14 sm:pl-16 pr-4 sm:pr-6 py-3">
+          {isDemo && (
+            <p role="status" className="rounded-xl border border-[#6492b3]/40 bg-[#e8eff4] px-4 py-2.5 text-sm text-[#3a3530]">
+              <strong>View-only demo.</strong> Nothing can be changed here, and customer names and notes are hidden.
+            </p>
+          )}
           {effectiveTab === 'live-orders' && <AdminOrdersPage />}
           {effectiveTab === 'order-history' && <AdminHistoryPage />}
           {/* Menu / Dish Availability tab is accessible to both manager and staff */}
           {effectiveTab === 'menu' && <AdminMenuPage />}
+          {(isManager || isDemo) && effectiveTab === 'analytics' && <AdminAnalyticsPage />}
           {/* Manager-only tabs */}
           {isManager && effectiveTab === 'tables' && <AdminTablesPage />}
-          {isManager && effectiveTab === 'analytics' && <AdminAnalyticsPage />}
           {isManager && effectiveTab === 'staff' && <StaffManagementPage />}
           {isManager && effectiveTab === 'settings' && <AdminSettingsPage />}
         </div>

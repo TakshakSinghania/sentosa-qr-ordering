@@ -1,7 +1,20 @@
 import { Server as SocketIOServer } from 'socket.io';
 import { Server as HTTPServer } from 'http';
+import jwt from 'jsonwebtoken';
+import { config } from '../config/env.js';
+import { AuthUser, STAFF_ROLES } from '../middleware/auth.js';
 
 let io: SocketIOServer | null = null;
+
+/** The kitchen feed carries customer names and notes, so only a signed-in staff token opens it. */
+export function kitchenRoom(token: unknown): string | null {
+  try {
+    const user = jwt.verify(String(token), config.jwtSecret) as AuthUser;
+    return STAFF_ROLES.includes(user.role) ? `restaurant:${user.restaurantId}` : null;
+  } catch {
+    return null;
+  }
+}
 
 export function initRealtime(httpServer: HTTPServer, clientOrigin: string, extraOrigins: string[] = []) {
   io = new SocketIOServer(httpServer, {
@@ -14,9 +27,10 @@ export function initRealtime(httpServer: HTTPServer, clientOrigin: string, extra
 
   io.on('connection', (socket) => {
     // Restaurant Staff Room
-    socket.on('join:restaurant', (restaurantId: string) => {
-      if (restaurantId) {
-        socket.join(`restaurant:${restaurantId}`);
+    socket.on('join:restaurant', (token: unknown) => {
+      const room = kitchenRoom(token);
+      if (room) {
+        socket.join(room);
       }
     });
 

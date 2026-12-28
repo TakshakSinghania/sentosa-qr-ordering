@@ -5,7 +5,8 @@ import { ChefHat, BellRing, Utensils, Clock, MessageSquare, XCircle } from 'luci
 interface OrderCardProps {
   order: OrderRecord;
   currencySymbol: string;
-  onUpdateStatus: (orderId: string, nextStatus: string) => void;
+  /** Leave out to show the order without its buttons. */
+  onUpdateStatus?: (orderId: string, nextStatus: string) => void;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({
@@ -130,7 +131,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       </div>
 
       {/* Action Transition Buttons */}
-      <div className="pt-2 border-t border-[#bdb8ad]/60 flex items-center gap-2">
+      {onUpdateStatus && <div className="pt-2 border-t border-[#bdb8ad]/60 flex items-center gap-2">
         {order.status === 'CONFIRMED' || order.status === 'PENDING' ? (
           <>
             <button
@@ -173,7 +174,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             Order fulfilled
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 };
