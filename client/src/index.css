@@ -225,6 +225,71 @@
   }
 }
 
+/* =========================================================
+   CAFÉ WEBSITE (/ and /menu)
+   ========================================================= */
+@layer components {
+  /* Closest system match to the lettering of the Sentosa logo */
+  .wordmark {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+  }
+
+  .site-display {
+    font-size: clamp(2rem, 5.6vw, 5rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .hero-wordmark {
+    font-size: 23.5vw;
+  }
+
+  @media (min-width: 768px) {
+    .site-hero {
+      grid-template-rows: minmax(0, 1fr);
+      height: calc(100svh - 4rem);
+      min-height: 34rem;
+      max-height: 60rem;
+    }
+    .site:has(.table-strip) .site-hero {
+      height: calc(100svh - 6.75rem);
+    }
+    /* Reads bottom to top and fills the panel, as on the café's poster */
+    .hero-wordmark {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: clamp(7.25rem, min(24svh - 2.2rem, 20vw), 13.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .stroll-left,
+      .stroll-right {
+        animation: stroll linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 50%;
+      }
+      .stroll-left { --from: 18%; }
+      .stroll-right { --from: -18%; }
+    }
+  }
+}
+
+@keyframes stroll {
+  from { transform: translateX(var(--from)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.site) { scroll-behavior: smooth; }
+}
+
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
     display: none;

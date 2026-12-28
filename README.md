@@ -10,7 +10,7 @@
 ╚══════╝╚══════╝╚═╝  ╚═══╝   ╚═╝    ╚═════╝ ╚══════╝╚═╝  ╚═╝
 ```
 
-[![Demo](https://img.shields.io/badge/Demo-Table_Hub-success?style=flat&logo=coffeescript)](http://localhost:5173/)
+[![Demo](https://img.shields.io/badge/Demo-Table_Hub-success?style=flat&logo=coffeescript)](http://localhost:5173/demo)
 [![Node.js Version](https://img.shields.io/badge/Node.js-v20+-green.svg?logo=node.js)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue.svg?logo=typescript)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18.3-61DAFB.svg?logo=react)](https://react.dev/)
@@ -611,7 +611,8 @@ npm run dev
 
 ### 6. Access Endpoints & Test Credentials
 * **Customer Table 05 Menu**: [http://localhost:5173/menu/sentosa/t/tbl_q7r8s9t0](http://localhost:5173/menu/sentosa/t/tbl_q7r8s9t0)
-* **Table Hub Navigator**: [http://localhost:5173/](http://localhost:5173/) *(Switch between all 10 dining tables)*
+* **Café Website**: [http://localhost:5173/](http://localhost:5173/) and its menu at [http://localhost:5173/menu](http://localhost:5173/menu)
+* **Table Hub Navigator**: [http://localhost:5173/demo](http://localhost:5173/demo) *(Switch between all 10 dining tables)*
 * **Kitchen POS & Admin Portal**: [http://localhost:5173/admin](http://localhost:5173/admin)
   * **Manager**: `admin@democafe.com` / `admin123`
   * **Staff**: `staff@democafe.com` / `staff123`

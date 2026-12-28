@@ -1,4 +1,4 @@
-import { CustomerProfile, CustomerAuthResponse, SendOtpResponse, CustomerOrderRecord, MenuItem } from '../types/index.js';
+import { CustomerProfile, CustomerAuthResponse, SendOtpResponse, CustomerOrderRecord, MenuItem, CafeInfo } from '../types/index.js';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api';
 
@@ -35,6 +35,9 @@ export async function apiRequest<T>(
 }
 
 export const api = {
+  // Café website
+  getCafe: () => apiRequest<CafeInfo>('/cafe/sentosa'),
+
   // Public Menu & Ordering
   getPublicMenu: (slug: string, token: string) =>
     apiRequest<any>(`/menu/${slug}/t/${token}`),

@@ -4,6 +4,65 @@ import { calculateOrderPricing, CartItemInput } from '../services/pricing.js';
 import { signTableSession, verifyTableSession } from '../services/session.js';
 import { getTableFavorites } from '../services/recommendations.js';
 
+const PUBLIC_RESTAURANT_SELECT = {
+  id: true,
+  name: true,
+  slug: true,
+  logoUrl: true,
+  phone: true,
+  address: true,
+  currency: true,
+  currencySymbol: true,
+  taxRate: true,
+  serviceChargeRate: true,
+  isOpen: true,
+} as const;
+
+// Supports the direct slug or the Sentosa alias
+async function findPublicRestaurant(slug: string) {
+  const restaurant = await prisma.restaurant.findUnique({
+    where: { slug },
+    select: PUBLIC_RESTAURANT_SELECT,
+  });
+  if (restaurant || (slug !== 'sentosa' && slug !== 'sentosa-cafe')) return restaurant;
+
+  return prisma.restaurant.findFirst({
+    where: { OR: [{ slug: 'demo-cafe' }, { name: { contains: 'Sentosa' } }] },
+    select: PUBLIC_RESTAURANT_SELECT,
+  });
+}
+
+/** What the café website shows: who we are and what we serve. Reading it needs no table. */
+export async function getCafe(req: Request, res: Response): Promise<void> {
+  try {
+    const restaurant = await findPublicRestaurant(String(req.params.restaurantSlug || '').trim());
+    if (!restaurant) {
+      res.status(404).json({ error: 'Café not found' });
+      return;
+    }
+
+    const categories = await prisma.menuCategory.findMany({
+      where: { restaurantId: restaurant.id, isActive: true, items: { some: {} } },
+      orderBy: { sortOrder: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        items: {
+          orderBy: { sortOrder: 'asc' },
+          select: { id: true, name: true, description: true, price: true, isVeg: true, isAvailable: true },
+        },
+      },
+    });
+
+    // The restaurant id stays private: it is all a socket needs to join the kitchen's live feed
+    const { name, phone, address, currencySymbol, isOpen } = restaurant;
+    res.json({ name, phone, address, currencySymbol, isOpen, categories });
+  } catch (err: any) {
+    console.error('getCafe error:', err);
+    res.status(500).json({ error: 'Failed to load café details' });
+  }
+}
+
 export async function getPublicMenu(req: Request, res: Response): Promise<void> {
   try {
     const restaurantSlug = String(req.params.restaurantSlug || '').trim();
@@ -15,41 +74,7 @@ export async function getPublicMenu(req: Request, res: Response): Promise<void> 
     }
 
     // 1. Look up restaurant (supports direct slug or Sentosa alias)
-    let restaurant = await prisma.restaurant.findUnique({
-      where: { slug: restaurantSlug },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        logoUrl: true,
-        phone: true,
-        address: true,
-        currency: true,
-        currencySymbol: true,
-        taxRate: true,
-        serviceChargeRate: true,
-        isOpen: true,
-      },
-    });
-
-    if (!restaurant && (restaurantSlug === 'sentosa' || restaurantSlug === 'sentosa-cafe')) {
-      restaurant = await prisma.restaurant.findFirst({
-        where: { OR: [{ slug: 'demo-cafe' }, { name: { contains: 'Sentosa' } }] },
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          logoUrl: true,
-          phone: true,
-          address: true,
-          currency: true,
-          currencySymbol: true,
-          taxRate: true,
-          serviceChargeRate: true,
-          isOpen: true,
-        },
-      });
-    }
+    const restaurant = await findPublicRestaurant(restaurantSlug);
 
     if (!restaurant) {
       res.status(404).json({ error: 'Café not found. Please check your QR code.' });

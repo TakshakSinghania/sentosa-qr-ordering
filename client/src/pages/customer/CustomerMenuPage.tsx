@@ -73,6 +73,11 @@ export const CustomerMenuPage: React.FC<CustomerMenuPageProps> = ({
         setRestaurant(data.restaurant);
         setTable(data.table);
         setCategories(data.categories);
+        // Lets the café site offer a way back to this table
+        sessionStorage.setItem(
+          'sentosa_table',
+          JSON.stringify({ number: data.table.tableNumber, path: `/menu/${restaurantSlug}/t/${tableToken}` })
+        );
 
         const sessToken = data.tableSessionToken;
         if (sessToken) {

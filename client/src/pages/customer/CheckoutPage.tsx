@@ -121,7 +121,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       const draftOrder = await api.createOrder(orderPayload);
       const { orderToken, razorpay } = draftOrder;
 
-      const isMockMode = forceSandbox || razorpay.isSandboxMock || typeof (window as any).Razorpay === 'undefined';
+      const isMockMode = forceSandbox || razorpay.isSandboxMock;
 
       if (isMockMode) {
         // Safe demo sandbox payment verification
@@ -136,7 +136,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       // Official Razorpay Checkout Modal
       const RazorpaySDK = (window as any).Razorpay;
       if (!RazorpaySDK) {
-        throw new Error('Razorpay SDK unavailable. Please use Demo Sandbox Pay.');
+        throw new Error('The payment window could not load. Check your connection and try again.');
       }
 
       const options = {

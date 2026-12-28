@@ -86,6 +86,19 @@ export interface MenuCategory {
   items: MenuItem[];
 }
 
+export interface CafeInfo {
+  name: string;
+  phone: string | null;
+  address: string | null;
+  currencySymbol: string;
+  isOpen: boolean;
+  categories: {
+    id: string;
+    name: string;
+    items: Pick<MenuItem, 'id' | 'name' | 'description' | 'price' | 'isVeg' | 'isAvailable'>[];
+  }[];
+}
+
 export interface CartItem {
   cartLineId: string; // Unique composite key for distinct customization lines
   menuItemId: string;
