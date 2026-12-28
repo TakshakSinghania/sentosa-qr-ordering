@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Coffee, AlertCircle, Loader2, ArrowRight, ArrowLeft, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { useCustomerAuth } from '../../contexts/CustomerAuthContext.js';
 import { api } from '../../services/api.js';
+import { SocialProvider } from '../../types/index.js';
+import { SocialSignIn } from './SocialSignIn.js';
 
 interface CustomerAuthModalProps {
   isOpen: boolean;
@@ -20,7 +22,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
   prefillName = '',
   prefillPhone = '',
 }) => {
-  const { sendOtp, verifyOtp } = useCustomerAuth();
+  const { sendOtp, verifyOtp, signInWithSocial } = useCustomerAuth();
 
   // Steps: 'phone' (Name + Mobile Number) -> 'otp' (6-Digit Code)
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
@@ -213,6 +215,21 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
     }
   };
 
+  const handleSocialToken = async (provider: SocialProvider, idToken: string, providerName?: string) => {
+    setError(null);
+    setLoading(true);
+
+    try {
+      await signInWithSocial(provider, idToken, providerName || name.trim() || undefined, restaurantSlug);
+      onSuccess?.();
+      onClose();
+    } catch (err: any) {
+      setError(err.message || 'Sign-in did not work. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const isOtpComplete = otpDigits.every((d) => d.length === 1);
 
   return (
@@ -221,7 +238,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
       <div className="absolute inset-0" onClick={onClose} />
 
       <div
-        className="relative w-full max-w-sm sm:max-w-md bg-[#ebeae7] paper-canvas rounded-2xl sm:rounded-3xl border border-[#bdb8ad]/80 shadow-2xl p-5 sm:p-7 z-10 animate-scaleUp overflow-hidden"
+        className="relative w-full max-w-sm sm:max-w-md bg-[#ebeae7] paper-canvas rounded-2xl sm:rounded-3xl border border-[#bdb8ad]/80 shadow-2xl p-5 sm:p-7 z-10 animate-scaleUp max-h-full overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -363,6 +380,8 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
           </form>
         )}
 
+        {step === 'phone' && <SocialSignIn disabled={loading} onToken={handleSocialToken} onError={setError} />}
+
         {/* STEP 2: 6-Digit OTP Verification Form */}
         {step === 'otp' && (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
@@ -447,7 +466,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
         <div className="mt-5 pt-3.5 border-t border-[#bdb8ad]/40 text-center">
           <p className="text-[11px] text-[#8d7d6d] font-light">
-            Fast, secure phone verification. No passwords to remember.
+            Fast, secure sign-in. No passwords to remember.
           </p>
         </div>
       </div>

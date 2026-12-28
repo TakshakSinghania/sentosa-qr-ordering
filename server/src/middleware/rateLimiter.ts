@@ -84,6 +84,13 @@ export const otpSendRateLimiter = createRateLimiter({
   message: 'Too many OTP requests from this device. Please wait 15 minutes before requesting again.',
 });
 
+// Guests on the café Wi-Fi share one address, so this allows a full room
+export const socialSignInRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  message: 'Too many sign-in attempts. Please wait 15 minutes.',
+});
+
 export const otpVerifyRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 15,

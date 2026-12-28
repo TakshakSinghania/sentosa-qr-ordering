@@ -45,6 +45,8 @@ import {
   getCurrentCustomer,
   logoutCustomer,
   getCustomerDemoConfig,
+  getSocialSignInConfig,
+  signInWithSocial,
 } from '../controllers/customerAuth.js';
 import {
   getCustomerOrders,
@@ -60,6 +62,7 @@ import {
   paymentRateLimiter,
   otpSendRateLimiter,
   otpVerifyRateLimiter,
+  socialSignInRateLimiter,
 } from '../middleware/rateLimiter.js';
 
 const router = Router();
@@ -71,11 +74,13 @@ router.post('/auth/login', loginRateLimiter, login);
 router.get('/auth/me', authenticateToken, getCurrentUser);
 
 // ==========================================
-// 2. CUSTOMER AUTHENTICATION (Mobile Phone OTP)
+// 2. CUSTOMER AUTHENTICATION (Mobile Phone OTP, Google, Apple)
 // ==========================================
 router.get('/customer/auth/demo-config', getCustomerDemoConfig);
 router.post('/customer/auth/send-otp', otpSendRateLimiter, sendCustomerOtp);
 router.post('/customer/auth/verify-otp', otpVerifyRateLimiter, verifyCustomerOtp);
+router.get('/customer/auth/social-config', getSocialSignInConfig);
+router.post('/customer/auth/social', socialSignInRateLimiter, signInWithSocial);
 router.get('/customer/auth/me', authenticateCustomer, getCurrentCustomer);
 router.post('/customer/auth/logout', logoutCustomer);
 
