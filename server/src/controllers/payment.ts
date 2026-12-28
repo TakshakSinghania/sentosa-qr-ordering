@@ -183,6 +183,12 @@ export async function verifyPayment(req: Request, res: Response): Promise<void> 
  */
 export async function simulateSandboxPayment(req: Request, res: Response): Promise<void> {
   try {
+    // Never confirm an order without a real payment when real keys are in use
+    if (!config.razorpay.mockSandbox) {
+      res.status(403).json({ error: 'Demo payments are turned off. Please pay online.' });
+      return;
+    }
+
     const { orderToken } = req.body;
 
     if (!orderToken) {
