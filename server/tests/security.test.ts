@@ -1,10 +1,14 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import supertest from 'supertest';
+import { app } from '../src/index.js';
 import { prisma } from '../src/utils/prisma.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { signTableSession, verifyTableSession } from '../src/services/session.js';
 import { config } from '../src/config/env.js';
 import { verifyRazorpaySignature, generateTestSignature } from '../src/utils/crypto.js';
+
+const request = supertest(app);
 
 describe('Comprehensive QR, Table, and Multi-Tenant Security Suite', () => {
   let restaurantAId: string;
@@ -202,5 +206,14 @@ describe('Comprehensive QR, Table, and Multi-Tenant Security Suite', () => {
       const forgedSig = '0000000000000000000000000000000000000000000000000000000000000000';
       expect(verifyRazorpaySignature(orderId, paymentId, forgedSig, secret)).toBe(false);
     });
+  });
+
+  it.each([
+    ['items', { items: Array(50_000).fill(0) }],
+    ['options', { items: [{ menuItemId: 'a', quantity: 1, selectedOptionIds: Array(50_000).fill(0) }] }],
+  ])('answers an order with thousands of junk %s with a short error', async (_kind, order) => {
+    const res = await request.post('/api/orders').send(order);
+    expect(res.status).toBe(400);
+    expect(res.text.length).toBeLessThan(1000);
   });
 });
