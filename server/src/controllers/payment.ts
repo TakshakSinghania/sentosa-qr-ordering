@@ -13,6 +13,13 @@ const verifyPaymentSchema = z.object({
   razorpaySignature: z.string().min(1),
 });
 
+// Checked in the update itself, so an order that staff cancel at the same moment stays cancelled
+const confirmIfPending = (orderId: string) =>
+  prisma.order.updateMany({
+    where: { id: orderId, status: 'PENDING' },
+    data: { status: 'CONFIRMED' },
+  });
+
 export async function verifyPayment(req: Request, res: Response): Promise<void> {
   try {
     const parseResult = verifyPaymentSchema.safeParse(req.body);
@@ -87,7 +94,7 @@ export async function verifyPayment(req: Request, res: Response): Promise<void> 
     }
 
     // 5. Update Payment and Order records atomically
-    const [updatedPayment, confirmedOrder] = await prisma.$transaction([
+    const [, , confirmedOrder] = await prisma.$transaction([
       prisma.payment.update({
         where: { id: matchingPayment.id },
         data: {
@@ -96,10 +103,10 @@ export async function verifyPayment(req: Request, res: Response): Promise<void> 
           status: 'SUCCESS',
         },
       }),
+      confirmIfPending(order.id),
       prisma.order.update({
         where: { id: order.id },
         data: {
-          status: 'CONFIRMED',
           paymentStatus: 'COMPLETED',
         },
         include: {
@@ -121,41 +128,45 @@ export async function verifyPayment(req: Request, res: Response): Promise<void> 
       }),
     ]);
 
-    // 5. Broadcast to kitchen POS dashboard and customer tracker
-    notifyNewOrder(order.restaurantId, {
-      id: confirmedOrder.id,
-      orderNumber: confirmedOrder.orderNumber,
-      orderToken: confirmedOrder.orderToken,
-      tableNumber: confirmedOrder.table.tableNumber,
-      table: { tableNumber: confirmedOrder.table.tableNumber },
-      customerName: confirmedOrder.customerName,
-      customerNote: confirmedOrder.customerNote,
-      subtotal: confirmedOrder.subtotal,
-      taxAmount: confirmedOrder.taxAmount,
-      serviceCharge: confirmedOrder.serviceCharge,
-      totalAmount: confirmedOrder.totalAmount,
-      status: confirmedOrder.status,
-      paymentStatus: confirmedOrder.paymentStatus,
-      createdAt: confirmedOrder.createdAt,
-      items: confirmedOrder.items.map((i) => ({
-        id: i.id,
-        orderId: i.orderId,
-        menuItemId: i.menuItemId,
-        name: i.nameSnapshot,
-        nameSnapshot: i.nameSnapshot,
-        price: i.priceSnapshot,
-        priceSnapshot: i.priceSnapshot,
-        quantity: i.quantity,
-        itemTotal: i.itemTotal,
-        specialInstructions: i.specialInstructions || null,
-        customizations: (i.customizations || []).map((c) => ({
-          id: c.id,
-          groupName: c.groupName,
-          optionName: c.optionName,
-          priceAddition: c.priceAddition,
+    const isCancelled = confirmedOrder.status === 'CANCELLED';
+
+    // 6. Broadcast to kitchen POS dashboard and customer tracker
+    if (!isCancelled) {
+      notifyNewOrder(order.restaurantId, {
+        id: confirmedOrder.id,
+        orderNumber: confirmedOrder.orderNumber,
+        orderToken: confirmedOrder.orderToken,
+        tableNumber: confirmedOrder.table.tableNumber,
+        table: { tableNumber: confirmedOrder.table.tableNumber },
+        customerName: confirmedOrder.customerName,
+        customerNote: confirmedOrder.customerNote,
+        subtotal: confirmedOrder.subtotal,
+        taxAmount: confirmedOrder.taxAmount,
+        serviceCharge: confirmedOrder.serviceCharge,
+        totalAmount: confirmedOrder.totalAmount,
+        status: confirmedOrder.status,
+        paymentStatus: confirmedOrder.paymentStatus,
+        createdAt: confirmedOrder.createdAt,
+        items: confirmedOrder.items.map((i) => ({
+          id: i.id,
+          orderId: i.orderId,
+          menuItemId: i.menuItemId,
+          name: i.nameSnapshot,
+          nameSnapshot: i.nameSnapshot,
+          price: i.priceSnapshot,
+          priceSnapshot: i.priceSnapshot,
+          quantity: i.quantity,
+          itemTotal: i.itemTotal,
+          specialInstructions: i.specialInstructions || null,
+          customizations: (i.customizations || []).map((c) => ({
+            id: c.id,
+            groupName: c.groupName,
+            optionName: c.optionName,
+            priceAddition: c.priceAddition,
+          })),
         })),
-      })),
-    });
+      });
+    }
 
     notifyOrderStatusChanged(order.restaurantId, order.orderToken, {
       orderToken: confirmedOrder.orderToken,
@@ -166,7 +177,9 @@ export async function verifyPayment(req: Request, res: Response): Promise<void> 
 
     res.json({
       success: true,
-      message: 'Payment verified and order confirmed',
+      message: isCancelled
+        ? 'Payment verified, but this order was cancelled'
+        : 'Payment verified and order confirmed',
       orderToken: confirmedOrder.orderToken,
       orderNumber: confirmedOrder.orderNumber,
       status: confirmedOrder.status,
