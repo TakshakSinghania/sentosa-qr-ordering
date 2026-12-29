@@ -31,3 +31,28 @@ export const config = {
     ? process.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean)
     : [],
 };
+
+// These values are printed in this repo, so anyone can sign with them
+const PUBLISHED_SECRETS = [
+  'dev-jwt-secret-cafe-qr-system-2025-very-long',
+  'super-secret-jwt-key-replace-in-production-min-32-chars',
+  'CHANGE_ME_IN_PRODUCTION_use_openssl_rand_base64_48_for_secure_session_key',
+  'demosecretkey1234567890',
+  'demowebhooksecret12345',
+  'placeholder_secret',
+  'placeholder_webhook_secret',
+];
+
+if (config.nodeEnv === 'production') {
+  const secrets: Record<string, string> = { JWT_SECRET: config.jwtSecret };
+  // Sandbox mode takes no real money, so it can run without Razorpay secrets
+  if (!config.razorpay.mockSandbox) {
+    secrets.RAZORPAY_KEY_SECRET = config.razorpay.keySecret;
+    secrets.RAZORPAY_WEBHOOK_SECRET = config.razorpay.webhookSecret;
+  }
+
+  const unsafe = Object.keys(secrets).filter((name) => PUBLISHED_SECRETS.includes(secrets[name]));
+  if (unsafe.length > 0) {
+    throw new Error(`Refusing to start in production: set your own value for ${unsafe.join(', ')}.`);
+  }
+}
