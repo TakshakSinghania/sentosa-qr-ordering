@@ -299,10 +299,10 @@ export async function handleRazorpayWebhook(req: Request, res: Response): Promis
                 gatewayPaymentId: gatewayPaymentId || payment.gatewayPaymentId,
               },
             }),
+            confirmIfPending(payment.orderId),
             prisma.order.update({
               where: { id: payment.orderId },
               data: {
-                status: 'CONFIRMED',
                 paymentStatus: 'COMPLETED',
               },
             }),
@@ -320,7 +320,7 @@ export async function handleRazorpayWebhook(req: Request, res: Response): Promis
             },
           });
 
-          if (fullConfirmedOrder) {
+          if (fullConfirmedOrder && fullConfirmedOrder.status !== 'CANCELLED') {
             notifyNewOrder(payment.restaurantId, {
               id: fullConfirmedOrder.id,
               orderNumber: fullConfirmedOrder.orderNumber,
