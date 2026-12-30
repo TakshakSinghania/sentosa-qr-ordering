@@ -100,6 +100,8 @@ cp server/.env.example server/.env
 | `GOOGLE_CLIENT_ID` | Shows "Continue with Google" when set | Setup steps in `server/.env.example` |
 | `APPLE_CLIENT_ID` | Shows "Continue with Apple" when set | Setup steps in `server/.env.example` |
 
+> In `NODE_ENV=production` the server refuses to start if `JWT_SECRET` is missing or still has an example value from this repo. The same goes for `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` unless sandbox mode is on.
+
 ### Frontend Client (`client/.env`)
 
 ```bash

@@ -629,7 +629,7 @@ npm run dev
 | `DATABASE_URL` | String | `postgresql://postgres:password@localhost:5432/sentosa_cafe` | PostgreSQL connection string |
 | `PORT` | Number | `4000` | Backend Express HTTP port |
 | `NODE_ENV` | String | `development` | Application runtime environment (`development` / `production`) |
-| `JWT_SECRET` | String | `dev-jwt-secret-cafe-qr-system-2025-very-long` | High-entropy signing secret for admin/staff JWTs |
+| `JWT_SECRET` | String | `dev-jwt-secret-cafe-qr-system-2025-very-long` | High-entropy signing secret for admin/staff JWTs (production needs its own value) |
 | `APP_URL` | String | `http://localhost:5173` | Public customer menu origin (encoded into generated QR codes) |
 | `API_URL` | String | `http://localhost:4000` | Public backend API origin |
 | `RAZORPAY_KEY_ID` | String | `rzp_test_demokey12345` | Razorpay Key ID (optional in sandbox mode) |
