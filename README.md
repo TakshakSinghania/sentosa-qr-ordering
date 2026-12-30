@@ -229,7 +229,7 @@ The payment gateway service supports both real-world payment settlement and fric
                        Payment: COMPLETED           Transaction Aborted
 ```
 
-* **Live Razorpay Integration**: When supplied with authentic `rzp_live_*` or `rzp_test_*` keys, the client invokes Razorpay's Standard Checkout modal for real UPI apps (GPay, PhonePe, Paytm), NetBanking, and Cards.
+* **Live Razorpay Integration**: When supplied with authentic `rzp_live_*` or `rzp_test_*` keys, the client invokes Razorpay's Standard Checkout modal for real UPI apps (GPay, PhonePe, Paytm), NetBanking, and Cards. If Razorpay cannot be reached, the server answers `503` with a clear message and saves no order. It never switches to the sandbox mock by itself.
 * **Sandbox Mock Mode (`RAZORPAY_MOCK_SANDBOX=true`)**: Allows developers and recruiters to execute the complete end-to-end payment verification cycle locally without configuring merchant accounts. The server cryptographically validates a test HMAC signature before transitioning the order to `CONFIRMED`.
 * **Webhook Signature Verification**: Production webhook endpoint (`POST /api/payments/webhook`) validates `X-Razorpay-Signature` against the raw request body with built-in idempotency protection.
 

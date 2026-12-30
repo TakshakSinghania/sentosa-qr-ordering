@@ -30,6 +30,12 @@ export interface RazorpayOrderResult {
   isSandboxMock: boolean;
 }
 
+export class PaymentGatewayError extends Error {
+  constructor() {
+    super('Online payment is not available right now. Please try again in a moment or ask our staff for help.');
+  }
+}
+
 export async function createRazorpayOrder(
   amountInRupees: number,
   currency = 'INR',
@@ -37,9 +43,10 @@ export async function createRazorpayOrder(
 ): Promise<RazorpayOrderResult> {
   const amountInPaise = Math.round(amountInRupees * 100);
 
-  // If real Razorpay instance is available, use official SDK
-  if (razorpayInstance && !config.razorpay.mockSandbox) {
+  // Outside sandbox mode, use the official SDK. A failure must never turn into a demo order.
+  if (!config.razorpay.mockSandbox) {
     try {
+      if (!razorpayInstance) throw new Error('Razorpay client was not initialized');
       const order = await razorpayInstance.orders.create({
         amount: amountInPaise,
         currency,
@@ -55,7 +62,8 @@ export async function createRazorpayOrder(
         isSandboxMock: false,
       };
     } catch (err) {
-      console.error('Failed to create order with Razorpay API, falling back to sandbox mode:', err);
+      console.error('Failed to create order with Razorpay API:', err);
+      throw new PaymentGatewayError();
     }
   }
 

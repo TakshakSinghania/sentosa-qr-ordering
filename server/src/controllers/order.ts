@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import { prisma } from '../utils/prisma.js';
 import { config } from '../config/env.js';
 import { calculateOrderPricing } from '../services/pricing.js';
-import { createRazorpayOrder } from '../services/razorpay.js';
+import { createRazorpayOrder, PaymentGatewayError } from '../services/razorpay.js';
 import { verifyTableSession, generateSecureOrderToken } from '../services/session.js';
 
 const orderCreateSchema = z.object({
@@ -233,7 +233,7 @@ export async function createDraftOrder(req: Request, res: Response): Promise<voi
     });
   } catch (err: any) {
     console.error('createDraftOrder error:', err);
-    res.status(400).json({ error: err.message || 'Failed to create order' });
+    res.status(err instanceof PaymentGatewayError ? 503 : 400).json({ error: err.message || 'Failed to create order' });
   }
 }
 
