@@ -234,7 +234,7 @@ export const CustomerOrderHistoryModal: React.FC<CustomerOrderHistoryModalProps>
                   {/* Total & Action Button */}
                   <div className="flex items-center justify-between pt-1">
                     <div>
-                      <span className="text-[11px] text-[#8d7d6d]">Total Paid: </span>
+                      <span className="text-[11px] text-[#8d7d6d]">{order.paymentStatus === 'COMPLETED' ? 'Total Paid' : 'Total'}: </span>
                       <span className="font-mono text-sm font-bold text-[#3a3530]">
                         {currencySymbol}{order.totalAmount.toFixed(2)}
                       </span>
