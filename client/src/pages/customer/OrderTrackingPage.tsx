@@ -71,7 +71,9 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
 
     const handleStatusUpdate = (updatedData: any) => {
       if (updatedData.orderToken === orderToken) {
-        setOrder((prev) => (prev ? { ...prev, status: updatedData.status } : null));
+        setOrder((prev) =>
+          prev ? { ...prev, status: updatedData.status, paymentStatus: updatedData.paymentStatus } : null
+        );
       }
     };
 
@@ -105,6 +107,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
 
   const currentStepIndex = STATUS_STEPS.findIndex((s) => s.key === order.status);
   const isCancelled = order.status === 'CANCELLED';
+  const isPaid = order.paymentStatus === 'COMPLETED';
   const currencySymbol = order.restaurant?.currencySymbol || '₹';
 
   return (
@@ -155,8 +158,14 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
         {/* Live Status Stepper Card */}
         <div className="bg-white rounded-2xl p-6 border border-[#bdb8ad]/60 shadow-2xs">
           <div className="text-center mb-6">
-            <span className="text-[11px] font-semibold text-emerald-950 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/80">
-              Payment verified ✓
+            <span
+              className={`text-[11px] font-semibold px-3 py-1 rounded-full border ${
+                isPaid
+                  ? 'text-emerald-950 bg-emerald-50 border-emerald-200/80'
+                  : 'text-amber-950 bg-amber-50 border-amber-200/80'
+              }`}
+            >
+              {isPaid ? 'Payment verified ✓' : 'Not paid'}
             </span>
 
             <h2 className="font-sans text-xl sm:text-2xl font-bold text-[#3a3530] mt-3 tracking-tight leading-tight">
@@ -168,6 +177,8 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
                 ? 'Your order is ready'
                 : order.status === 'PREPARING'
                 ? 'Kitchen is preparing'
+                : order.status === 'PENDING'
+                ? 'Waiting for payment'
                 : 'Order confirmed'}
             </h2>
 
@@ -318,7 +329,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
               </div>
             )}
             <div className="flex justify-between font-bold text-xs text-[#3a3530] pt-2 border-t border-[#bdb8ad]/50 font-sans">
-              <span>Total Paid</span>
+              <span>{isPaid ? 'Total Paid' : 'Total'}</span>
               <span className="font-mono text-sm font-bold">{currencySymbol}{order.totalAmount.toFixed(2)}</span>
             </div>
           </div>
